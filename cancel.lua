@@ -79,7 +79,7 @@ local function addConn(event, fn, count)
 end
 
 local function startSpam()
-    connections[#connections+1] = RunService.RenderStepped:Connect(function()
+    connections[#connections+1] = RunService.Heartbeat:Connect(function()
         cachedTarget = getTarget()
         local s, result = pcall(getEquippedAbility)
         cachedAbility = s and result or nil
@@ -101,28 +101,11 @@ local function startSpam()
         end)
     end
 
-    addConn(RunService.RenderStepped, abilityFn, 50)
-    addConn(RunService.Heartbeat, abilityFn, 50)
-    addConn(RunService.Stepped, abilityFn, 50)
+    addConn(RunService.RenderStepped, abilityFn, 5)
+    addConn(RunService.Heartbeat, abilityFn, 5)
 
-    addConn(RunService.RenderStepped, clickFn, 50)
-    addConn(RunService.Heartbeat, clickFn, 50)
-    addConn(RunService.Stepped, clickFn, 50)
-
-    task.spawn(function()
-        while spamando do
-            local ability = cachedAbility
-            local target = cachedTarget
-            if ability and target then
-                pcall(kill, ability, true)
-                pcall(FireServer, AbilityActivated, target)
-            end
-            pcall(function()
-                VirtualInputManager:SendMouseButtonEvent(0, 0, 0, true, game, 0)
-                VirtualInputManager:SendMouseButtonEvent(0, 0, 0, false, game, 0)
-            end)
-        end
-    end)
+    addConn(RunService.RenderStepped, clickFn, 5)
+    addConn(RunService.Heartbeat, clickFn, 5)
 end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
